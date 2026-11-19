@@ -74,12 +74,14 @@ class Small_LLM_Model:
             p.requires_grad = False
 
 
+    # Text → Token IDs
     def encode(self, text: str) -> torch.Tensor:
         """Tokenise *text* and return a 2-D ``input_ids`` tensor on the target device."""
         ids = self._tokenizer.encode(text, add_special_tokens=False)
         return torch.tensor([ids], device=self._device, dtype=torch.long)
 
 
+    # Token IDs → Text
     def decode(self, ids: torch.Tensor | list[int]) -> str:
         """Inverse of :py:meth:`encode`. Removes special tokens."""
         if isinstance(ids, torch.Tensor):
@@ -87,6 +89,7 @@ class Small_LLM_Model:
         return self._tokenizer.decode(ids, skip_special_tokens=True)
 
 
+    # Predict the next token - Token IDs → Logits
     def get_logits_from_input_ids(self, input_ids: list[int]) -> list[float]:
         """
         Given a list of input token ids, return the raw logits (no softmax) for the next token.
@@ -99,6 +102,7 @@ class Small_LLM_Model:
         return [float(x) for x in logits]
 
 
+    # Read token vocabulary
     def get_path_to_vocab_file(self) -> str:
         vocab_file_name = self._tokenizer.vocab_files_names.get('vocab_file', "vocab.json")
         vocab_path = hf_hub_download(
@@ -108,6 +112,7 @@ class Small_LLM_Model:
         return vocab_path
 
 
+    # Retrieve data related to the tokenizer
     def get_path_to_merges_file(self) -> str:
         merges_file_name = self._tokenizer.vocab_files_names.get('merges_file', "merges.txt")
         merges_path = hf_hub_download(
@@ -117,6 +122,7 @@ class Small_LLM_Model:
         return merges_path
 
 
+    # Retrieve tokenizer configuration/data
     def get_path_to_tokenizer_file(self) -> str:
         tokenizer_file_name = self._tokenizer.vocab_files_names.get('tokenizer_file', "tokenizer.json")
         tokenizer_path = hf_hub_download(
